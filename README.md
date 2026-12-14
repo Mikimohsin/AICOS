@@ -15,3 +15,6 @@ In Settings → Pages select GitHub Actions. The Build and publish AICOS workflo
 
 ## Private research worker
 Run python -m backend.worker "Podcast production" from the project root. This requests up to three public Wikipedia extracts. The optional OpenAI draft step is disabled by default. A private operator can set AICOS_MODEL and AICOS_AI_KEY in the process environment with AICOS_ALLOW_ONE_CALL=yes for a single invocation. Each enabled invocation can incur one paid request. Keep disabled until a budget is approved. No secrets in Git, Pages or public logs. The CLI returns a review draft and usage when available. It has no send capability and runs separately from Pages.
+
+## Content studio
+Choose Studio → Try sample episode → Create editable pack. Review the original transcript, edit all four sections, submit and approve to download plain text. Local sentence selection can miss context. The controls demonstrate review in a single browser and provide no security boundary. Use fictional examples only.

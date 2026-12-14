@@ -4,11 +4,11 @@
 <title>AICOS · Chairman’s office</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#132e39;font:15px/1.5 system-ui}main,header,nav{max-width:900px;margin:auto;padding:20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header b{letter-spacing:3px;font-size:21px}small,label{color:#506874;font-size:13px}section,article{background:white;border-radius:19px;padding:20px;margin:14px 0;border:1px solid #dce5e8;overflow-wrap:anywhere}section{background:linear-gradient(120deg,#103345,#075954);color:white;border:none}section small{color:#ade8d9}h1,h2,p{margin:6px 0 12px}h1{font-size:28px;letter-spacing:-1px}h2{font-size:18px}button,input,select,textarea{font:inherit;border:1px solid #ccd9dd;border-radius:11px;padding:12px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:600;color:#066656}button.primary,nav .active{background:#086951;color:white;border-color:transparent}input,select,textarea{width:100%;display:block;margin:5px 0 14px;color:#132e39}textarea{min-height:135px}nav{background:white;position:sticky;top:0;padding:8px;gap:2px;border-radius:14px;z-index:1}nav button{border:0;padding:12px 3px;font-size:13px;flex:1}main{padding-top:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid article{margin:0;padding:15px}.num{font-size:24px;font-weight:650}progress{width:100%;accent-color:#51e7b9}pre{font:inherit;white-space:pre-wrap}summary{cursor:pointer;padding:10px 0}#notice{color:#943d14;margin:0 auto;max-width:860px} @media(max-width:480px){main,header{padding:14px}nav{margin:0 10px}header small{font-size:11px}}
-nav{flex-wrap:wrap}nav button{flex:1 0 28%}a{color:#07604c}#sources{line-height:2;overflow-wrap:anywhere}</style>
+nav{flex-wrap:wrap}nav button{flex:1 0 28%}a{color:#07604c}#sources{line-height:2;overflow-wrap:anywhere}nav button{flex:1 0 21%}textarea[name=draft]{min-height:260px}details{margin:12px 0}#hint{color:#a63719}input,textarea,select{font-size:16px}</style>
 <header><b>◈ AICOS</b><small>Chairman · Local prototype</small></header>
 <nav></nav><div id="notice" role="status"></div><main></main>
 <script>
-const pages=['Overview','Sales','Review','Finance','Team','Worker']
+const pages=['Overview','Sales','Review','Finance','Team','Worker','Studio']
 const roles={CEO:'Coordinate the brief and report blockers',COO:'Check delivery dates and handoffs',CFO:'Reconcile receipts and flag overspending',CTO:'Review access and backups',CMO:'Draft accurate promotional copy',Sales:'Qualify podcast prospects',Support:'Prepare revision replies',Research:'Check claims against the transcript',HR:'Prepare onboarding instructions',Project:'Track deadlines and evidence'}
 const key='aicos.v1', main=document.querySelector('main'), notice=document.querySelector('#notice')
 let data={jobs:[],ledger:[],events:[]},page=0,available=true
@@ -80,9 +80,78 @@ function support(e){
  if(!question || question.length>250)return
  const answer=reply(question)
  if(answer){document.querySelector('#answer').textContent=answer;return}
- data.jobs.unshift({name:'Support question · '+question,stage:'Revision',draft:'Thank you for your question. I will check the details before confirming.'})
+ data.jobs.unshift({support:true,name:'Support question · '+question,stage:'Revision',draft:'Thank you for your question. I will check the details before confirming.'})
  page=2
  save('Support question needs owner review')
+}
+
+const demoTitle='The Friday follow-up'
+const demoText='Our team kept losing good leads between the first meeting and the next email. We tried a simple Friday review instead of buying another tool. Every Friday we open one shared list and look for conversations with no next step. Each lead gets one owner and a date for the next contact. The owner writes a short note about what the customer asked for. Before we close the list, we check that every promised reply has a deadline.'
+function studio(){
+ const packs=data.jobs.filter(j=>j.pack)
+ return `<h1>Content studio</h1>
+ <section><small>PODCASTS / WRITING</small><h2>One episode, four drafts</h2>
+ <p>Build a first draft from sentences in a fictional transcript. Check the context and polish the copy before approval.</p>
+ <button onclick="sample()">Try sample episode</button></section>
+ <article><form id="studio" onsubmit="makePack(event)">
+ ${field('Episode title','title')}
+ <label>Fictional transcript · at least 3 complete sentences<textarea required maxlength="30000" rows="7" name="source"></textarea></label>
+ <p id="hint" role="alert"></p>${submit('Create editable pack')}</form></article>
+ <small>ON THIS DEVICE · ${packs.length} PACKS</small>
+ ${packs.map(j=>'<article><small>'+esc(j.stage)+'</small><h2>'+esc(j.name)+'</h2><button onclick="go(2)">Open review queue</button></article>').join('')}`
+}
+function sample(){
+ const fields=document.querySelector('#studio').elements
+ if((fields.title.value||fields.source.value)&&!confirm('Replace the unsaved text with the sample?'))return
+ fields.title.value=demoTitle
+ fields.source.value=demoText
+}
+function compose(title,source){
+ const lines=[...new Set((source.match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim().replace(/\s+/g,' ')).filter(s=>s.length>=20&&s.length<=320))]
+ if(!title||title.length>100||source.length>30000||lines.length<3)return null
+ const chosen=lines.length<=6?lines:Array.from({length:6},(_,i)=>lines[Math.round(i*(lines.length-1)/5)])
+ const first=chosen[0],middle=chosen[Math.floor(chosen.length/2)],last=chosen.at(-1)
+ return `${title}
+
+SHOW NOTES
+${chosen.join(' ')}
+
+LINKEDIN POST 1
+${first}
+
+${chosen[1]}
+
+What would you try first?
+
+LINKEDIN POST 2
+A takeaway from “${title}”
+
+“${middle}”
+
+How would this work in your team?
+
+EMAIL
+Subject: ${title}
+
+Hi,
+
+${first}
+
+${last}
+
+Which part would you like us to explore next? Reply with your question.`
+}
+function makePack(e){
+ const {title,source}=read(e)
+ const draft=compose(title.trim(),source)
+ if(!draft){document.querySelector('#hint').textContent='Use a title and three different sentences of 20–320 characters each, ending in . ! or ?';return}
+ data.jobs.unshift({name:title.trim(),stage:'Revision',pack:true,draft,source})
+ page=2
+ save('Pack drafted · '+title.trim())
+}
+function delivery(j){
+ return j.pack && ['Approved','Handoff logged'].includes(j.stage)
+  ? '<p><a download="content-pack.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(j.draft)+'">Download approved pack ↓</a></p>':''
 }
 
 function render(){
@@ -92,12 +161,13 @@ function render(){
  const sum=k=>data.ledger.filter(l=>l.month===month&&l.kind===k).reduce((s,l)=>s+l.amount,0)
  const income=sum('Receipt'),cost=sum('Expense')
  let html='<small>WORKSPACE / '+pages[page].toUpperCase()+'</small>'
- if(page===0)html+='<h1>Chairman’s office</h1><section><small>MONTHLY RECEIPTS · PKR</small><h1>'+money(income)+' / 25,000</h1><progress max="25000" value="'+income+'"></progress><p>'+money(Math.max(0,25000-income))+' remaining to target</p><button onclick="go(3)">Record payment ↗</button></section><div class="grid"><article><small>Prospects</small><div class="num">'+jobs.length+'</div></article><article><small>Awaiting review</small><div class="num">'+pending+'</div></article></div><article><small>FIRST SERVICE · PODCASTS</small><h2>Transcript to content pack</h2><p>Show notes, two LinkedIn posts and an email. Test a PKR 3,000 pilot before offering a monthly plan.</p><button class="primary" onclick="go('+(pending?2:1)+')">'+(pending?'Review drafts':'Open sales desk')+' →</button></article><h2>Recent activity</h2>'+data.events.slice(0,8).map(e=>'<p>'+esc(e)+'</p>').join('')+(data.events.length?'':'No activity yet.')
- if(page===1)html+='<h1>Sales desk</h1><article><form onsubmit="addLead(event)">'+field('Show or prospect alias','name')+submit('Add prospect')+'</form></article>'+jobs.map((j,i)=>'<article><small>'+j.stage+'</small><h2>'+esc(j.name)+'</h2>'+(j.stage==='Lead'?'<form onsubmit="change(event,'+i+')">'+area('Prepare a pilot offer or content pack')+submit('Submit for review')+'</form>':'<button onclick="go(2)">View review queue</button>')+'</article>').join('')
- if(page===2)html+='<h1>Approval center</h1><p>Approval records a decision only. Nothing is sent.</p>'+(jobs.map((j,i)=>j.stage==='Lead'?'':'<article><small>'+j.stage+'</small><h2>'+esc(j.name)+'</h2>'+(j.stage==='Revision'?'<form onsubmit="change(event,'+i+')">'+area('Revise draft',j.draft)+submit('Resubmit')+'</form>':'<pre>'+esc(j.draft)+'</pre>')+(j.stage==='Review'?'<button class="primary" onclick="decide('+i+',true)">Approve</button> <button onclick="decide('+i+',false)">Revise</button>':'')+(j.stage==='Approved'?'<form onsubmit="record(event,'+i+')">'+field('Manual handoff reference','ref')+submit('Log handoff')+'</form>':'')+esc(j.ref||'')+'</article>').join('')||'<article>Submit a draft from Sales to begin.</article>')
+ if(page===0)html+='<h1>Chairman’s office</h1><section><small>MONTHLY RECEIPTS · PKR</small><h1>'+money(income)+' / 25,000</h1><progress max="25000" value="'+income+'"></progress><p>'+money(Math.max(0,25000-income))+' remaining to target</p><button onclick="go(3)">Record payment ↗</button></section><div class="grid"><article><small>Prospects</small><div class="num">'+jobs.filter(j=>!j.pack&&!j.support).length+'</div></article><article><small>Awaiting review</small><div class="num">'+pending+'</div></article></div><article><small>FIRST SERVICE · PODCASTS</small><h2>Transcript to content pack</h2><p>Show notes, two LinkedIn posts and an email. Test a PKR 3,000 pilot before offering a monthly plan.</p><p><button onclick="go(6)">Open content studio →</button></p><button class="primary" onclick="go('+(pending?2:1)+')">'+(pending?'Review drafts':'Open sales desk')+' →</button></article><h2>Recent activity</h2>'+data.events.slice(0,8).map(e=>'<p>'+esc(e)+'</p>').join('')+(data.events.length?'':'No activity yet.')
+ if(page===1)html+='<h1>Sales desk</h1><article><form onsubmit="addLead(event)">'+field('Show or prospect alias','name')+submit('Add prospect')+'</form></article>'+jobs.map((j,i)=>j.pack||j.support?'':'<article><small>'+j.stage+'</small><h2>'+esc(j.name)+'</h2>'+(j.stage==='Lead'?'<form onsubmit="change(event,'+i+')">'+area('Prepare a pilot offer or content pack')+submit('Submit for review')+'</form>':'<button onclick="go(2)">View review queue</button>')+'</article>').join('')
+ if(page===2)html+='<h1>Approval center</h1><p>Approval records a decision only. Nothing is sent.</p>'+(jobs.map((j,i)=>j.stage==='Lead'?'':'<article><small>'+j.stage+'</small><h2>'+esc(j.name)+'</h2>'+delivery(j)+(j.pack?'<details><summary>Check original transcript</summary><pre>'+esc(j.source)+'</pre></details>':'')+(j.stage==='Revision'?'<form onsubmit="change(event,'+i+')">'+area(j.pack?'Edit content pack':'Revise draft',j.draft)+submit(j.pack?'Submit pack for review':'Resubmit')+'</form>':'<pre>'+esc(j.draft)+'</pre>')+(j.stage==='Review'?'<button class="primary" onclick="decide('+i+',true)">Approve</button> <button onclick="decide('+i+',false)">Revise</button>':'')+(j.stage==='Approved'?'<form onsubmit="record(event,'+i+')">'+field('Manual handoff reference','ref')+submit('Log handoff')+'</form>':'')+esc(j.ref||'')+'</article>').join('')||'<article>Submit a draft from Sales to begin.</article>')
  if(page===3)html+='<h1>Cash ledger</h1><section><small>'+month+' · NET CASH · PKR</small><h1>'+money(income-cost)+'</h1>Received '+money(income)+' · Spent '+money(cost)+'</section><article><form onsubmit="entry(event)"><label>Type<select name="kind"><option>Receipt</option><option>Expense</option></select></label><label>Amount in whole PKR<input required type="number" name="amount" min="1" max="100000000"></label>'+field('Reference','ref')+submit('Record entry')+'</form></article>'+data.ledger.map(l=>'<article>'+esc(l.month+' · '+l.kind+' · '+l.ref)+'<h2>PKR '+money(l.amount)+'</h2></article>').join('')
  if(page===4)html+='<h1>AI organization</h1><p>Chairman → CEO → department managers. All roles are planned and offline.</p>'+Object.entries(roles).map(([r,t])=>'<article><b>'+r+'</b><p>'+t+'</p></article>').join('')
  if(page===5)html+=workerPanel()
+ if(page===6)html+=studio()
  main.innerHTML=html+'<hr><small>Fictional data only · No sign-in or cloud sync. Clearing browser data removes records. No AI calls or outgoing client messages.</small>'
  main.inert=!available
 }
