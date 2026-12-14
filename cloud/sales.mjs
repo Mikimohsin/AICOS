@@ -2,7 +2,7 @@ const stages=['Prospect','Draft ready','Contacted','Replied','Proposal','Won','L
 const allowedEmail=/^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/
 async function deals(db,user){
  const tasks=(await db.prepare("SELECT id,source,draft,state FROM tasks WHERE owner=? AND category='Sales' ORDER BY created DESC LIMIT 200").bind(user).all()).results
- const entries=new Map(CONTACTS.map(c=>[c.id,{...c,stage:'Draft ready',seed:true}]))
+ const entries=new Map(CONTACTS.map(c=>[c.id,{stage:'Prospect',...c,seed:true}]))
  for(const task of tasks){
   const id=task.id.slice(5)
   if(!entries.has(id))entries.set(id,{id,name:task.source.split('\n')[0],email:'',stage:task.state==='Approved'?'Draft ready':'Prospect',subject:'Written content for your podcast',body:task.state==='Approved'?task.draft:''})

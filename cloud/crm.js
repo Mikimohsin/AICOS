@@ -12,13 +12,14 @@ function contact(c){
  const card=node('details',''), title=node('summary',c.name+' · '+c.stage)
  const form=node('div',''), message=node('p','')
  card.append(title,form)
- form.append(link('Check public listing','https://podcasts.apple.com/us/podcast/id'+c.id))
+ form.append(link('Check public listing',c.url||'https://podcasts.apple.com/us/podcast/id'+c.id))
  function input(label,value,kind='input'){
   const n=node('label',label), f=node(kind,'')
   f.value=value||'';n.append(f);form.append(n);return f
  }
  const email=input('Business email',c.email)
  email.type='email'
+ if(c.sent)form.append(node('p','Sent · '+new Date(c.sent).toLocaleString()))
  const stage=input('Stage',null,'select')
  for(const s of pipeline)stage.append(new Option(s,s))
  stage.value=c.stage
