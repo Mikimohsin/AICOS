@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - name: Test private inbox worker
+        working-directory: cloud
+        run: node build.mjs && node test.mjs
       - run: node tests/logic.cjs
       - run: node --check backend/desk.js
       - uses: actions/setup-python@v6

@@ -1,0 +1,1 @@
+CREATE TABLE tasks (owner TEXT NOT NULL, id TEXT NOT NULL, created INTEGER NOT NULL, source TEXT NOT NULL, category TEXT NOT NULL, draft TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'Review', decided INTEGER, PRIMARY KEY(owner,id));
