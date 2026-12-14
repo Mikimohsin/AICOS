@@ -54,6 +54,7 @@ async function assignSales(data,db,user){
   pool=JSON.parse(result.results[0]?.results||'[]')
  }
  const show=pool.find(r=>r.id===data.show)
+ if(CONTACTS.some(c=>c.id===data.show))return json({error:'Already in the CRM. Open Sales CRM to check your existing draft.'},409)
  if(!show)return json({error:'Unknown prospect'},404)
  const source=show.title+'\n'+show.url+'\n'+show.note+'\nCheck the latest episode and existing content before outreach.'
  const draft='Hello '+show.title+' team,\n\nWould a short written pack for a recent episode be useful? I can prepare show notes, two LinkedIn drafts and one email from an approved transcript. Would you like to see a sample outline?'

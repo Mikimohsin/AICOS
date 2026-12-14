@@ -32,6 +32,7 @@ try{
  page.on('response',r=>{if(r.status()>=400)console.log(r.status(),new URL(r.url()).hostname,new URL(r.url()).pathname.slice(0,85))})
  await page.addInitScript(()=>window.addEventListener('message',e=>{if(e.data?.error)console.error(e.data.error)}))
  await page.goto(base)
+ await page.locator('#counts').filter({hasText:'leads'}).waitFor()
  await page.locator('#market').selectOption('US')
  await page.locator('#delegate').click()
  await page.waitForFunction(()=>!document.querySelector('#delegate').disabled)
@@ -48,5 +49,9 @@ try{
  console.log('Verified actual model response, characters:',draft.length)
  await page.getByRole('button',{name:'Approve draft'}).first().click()
  await page.getByText('Copy reply').first().waitFor()
+ await page.locator('#deals summary').filter({hasText:'Draft ready'}).last().click()
+ await page.locator('#deals details[open] input[type=email]').fill('demo@example.org')
+ await page.getByRole('button',{name:'Save deal'}).click()
+ await page.locator('#deals details[open]').waitFor({state:'detached'})
  if(!state.startsWith('Research complete'))throw Error('Live directory did not return shows')
 }finally{await browser.close();server.close()}

@@ -63,3 +63,27 @@ assert.equal((await (await request('owner',{...base,id:crypto.randomUUID()})).js
 globalThis.fetch=original
 assert.equal((await list('owner')).directory.length,4)
 console.log('Delegation, lead ownership, failure handling and review passed')
+sqlite.exec(fs.readFileSync('drizzle/0003_deals.sql','utf8'))
+async function crm(body,user='owner'){
+ return worker.fetch(new Request(origin+'/deals',{method:body?'POST':'GET',headers:{Origin:origin,'oai-authenticated-user-id':user,'Content-Type':'application/json'},body:JSON.stringify(body)}),{DB},{props:{CONNECTORS:{invoke:async(id,action,args)=>{
+  assert.equal(action,'search_email_ids')
+  assert(args.query.endsWith('demo@example.org'))
+  return {status:'success',result:{structuredContent:{message_ids:['sample']}}}
+ }}}})
+}
+assert.equal((await crm(undefined,'')).status,401)
+const sign=await worker.fetch(new Request(origin),{DB})
+assert.match(await sign.text(),/Continue with ChatGPT/)
+const record={id:'125',action:'save',stage:'Contacted',email:'demo@example.org',amount:3000,notes:'demo',proof:'ref',version:0}
+assert.equal((await crm(record,'other')).status,404)
+assert.equal((await crm({...record,proof:''})).status,400)
+assert.equal((await crm(record)).status,200)
+assert.equal((await crm(record)).status,400)
+assert.equal((await (await crm({id:'125',action:'mail'})).json()).sent,true)
+const saved=(await (await crm()).json()).find(r=>r.id==='125')
+assert.equal(saved.due-saved.sent,4*86400000)
+assert.equal((await crm({...record,version:1,stage:'Replied'})).status,200)
+assert.equal((await (await crm()).json()).find(r=>r.id==='125').due,null)
+assert.equal((await crm({...record,version:2,stage:'Do not contact'})).status,200)
+assert.equal((await crm({...record,version:3})).status,409)
+console.log('CRM, connector fixture, opt-out and follow-up checks passed')

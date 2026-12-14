@@ -32,8 +32,9 @@ function classify(text){
   return scores[0].score-scores[1].score<0.55?'Unclear':scores[0].name
 }
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}})
-async function route(req,env){
+async function route(req,env,ctx){
  const url=new URL(req.url), user=req.headers.get('oai-authenticated-user-id')
+ if(!user&&req.method==='GET'&&url.pathname==='/')return new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><main style="font:18px system-ui;margin:12% auto;max-width:420px;padding:24px"><h1>AICOS</h1><p>Sign in to open the private sales desk.</p><a target="_top" href="/signin-with-chatgpt?return_to=/">Continue with ChatGPT</a><p>If the preview stays blank, open this site in Chrome.</p></main>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})
  if(!user)return json({error:'Sign in required'},401)
  if(req.method==='GET' && url.pathname==='/model')return new Response(MODEL_PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src blob:; frame-ancestors 'self'"}})
  if(req.method==='GET' && url.pathname==='/missions'){
@@ -41,7 +42,8 @@ async function route(req,env){
   return json({directory,missions:rows.results.map(m=>({...m,results:JSON.parse(m.results)}))})
  }
  if(req.method==='GET' && url.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"}})
- if(url.pathname!=='/tasks')return json({},404)
+ if(req.method==='GET'&&url.pathname==='/deals')return json(await deals(env.DB,user))
+ if(url.pathname!=='/tasks'&&url.pathname!=='/deals')return json({},404)
  const db=env.DB
  if(req.method==='GET'){
   const rows=await db.prepare("SELECT id,source,created,state,draft,category,decided FROM tasks WHERE owner=? ORDER BY state='Review' DESC,created DESC LIMIT 100").bind(user).all()
@@ -54,6 +56,10 @@ async function route(req,env){
  if(raw.length>16000)return json({},413)
  let data
  try{data=JSON.parse(raw)}catch{return json({},400)}
+ if(url.pathname==='/deals'){
+  if(!['save','mail'].includes(data?.action)||typeof data.id!=='string')return json({},400)
+  return manage(data,db,user,ctx?.props?.CONNECTORS)
+ }
  if(typeof data?.id!=='string'||!/^([a-f0-9-]{36}|lead-[0-9]{1,16})$/.test(data.id))return json({},400)
  if(data.action==='delegate')return delegate(data,db,user)
  if(data.action==='sales')return assignSales(data,db,user)
@@ -69,4 +75,4 @@ async function route(req,env){
  }
  return info.meta.changes===1?json({id:data.id}):json({error:'Already processed. Refresh the page.'},409)
 }
-export default {async fetch(req,env){try{return await route(req,env)}catch{return json({error:'Storage unavailable. Refresh before retrying.'},503)}}}
+export default {async fetch(req,env,ctx){try{return await route(req,env,ctx)}catch{return json({error:'Storage unavailable. Refresh before retrying.'},503)}}}
