@@ -149,9 +149,22 @@ function makePack(e){
  page=2
  save('Pack drafted · '+title.trim())
 }
+async function copyPack(button){
+ const box=button.nextElementSibling
+ box.hidden=false
+ box.focus()
+ box.select()
+ try{
+  await navigator.clipboard.writeText(box.value)
+  button.textContent='Copied'
+  box.hidden=true
+ }catch{
+  button.textContent='Select text and copy below'
+ }
+}
 function delivery(j){
  return j.pack && ['Approved','Handoff logged'].includes(j.stage)
-  ? '<p><a download="content-pack.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(j.draft)+'">Download approved pack ↓</a></p>':''
+  ? '<p><a download="content-pack.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(j.draft)+'">Download approved pack ↓</a></p><button onclick="copyPack(this)">Copy approved text</button><textarea hidden readonly aria-label="Approved text for manual copying">'+esc(j.draft)+'</textarea>':''
 }
 
 function render(){
