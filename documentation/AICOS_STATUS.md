@@ -1,0 +1,9 @@
+# AICOS · 14 December 2026
+Initial mobile-first prototype. Repository was empty at inspection. No production deployment. Windows inventory deferred while working from a phone. Keep diagnostics and any local results private.
+
+## Changelog
+- Added chairman overview, prospect list, draft approval and revision, manual handoff records, PKR cash ledger and ten offline role descriptions.
+- Node workflow checks passed including escaped names, revision, handoff gating, negative amount rejection and simulated reload. Playwright viewport checks pending because Chromium was unavailable.
+- Next milestone is authenticated owner access and server-side approval checks with SQLite. Use synthetic data until security, backups and access controls are verified.
+- Added public topic search and a local support simulator with FAQ allowlist and review fallback. Worker logic passed locally. Live Wikipedia requests and real inbox delivery remain unverified.
+- Prepared automatic tests and main-only Pages deployment. Confirm the Pages source and verify a green deployment in Actions before sharing the site.

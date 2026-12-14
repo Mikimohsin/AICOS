@@ -6,3 +6,9 @@ This standalone design prototype has no authenticated roles, external execution,
 Run node tests/logic.cjs for workflow checks. With Python Playwright and Chromium installed run python tests/pilot.py for mobile and desktop checks.
 
 See documentation/AICOS_PROJECT_PLAN.md for the architecture and phased rollout.
+
+## Worker desk
+Use the Worker tab to search public background topics through Wikipedia or simulate an incoming client question. Only explicitly recognized FAQs receive automatic local replies. All other questions become draft tasks. This is a rules demo. There is no live mailbox or language model. Do not enter personal information. Research searches leave the device only when submitted.
+
+## Publishing
+In Settings → Pages select GitHub Actions. The Build and publish AICOS workflow tests pushes and pull requests, packages only frontend/index.html and deploys successful main builds. Run manually after changing Pages settings. No secrets belong in the website.
