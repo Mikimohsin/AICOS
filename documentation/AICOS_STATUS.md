@@ -9,3 +9,6 @@ Initial mobile-first prototype. Repository was empty at inspection. No productio
 - Prepared automatic tests and main-only Pages deployment. Confirm the Pages source and verify a green deployment in Actions before sharing the site.
 - Added private research CLI with opt-in AI drafting. Mock tests only. No live API calls, approved budget or outgoing client delivery.
 - Content studio added with fictional sample, local sentence selection, editing, review and approved text export. No paid calls or external delivery. Node and Python tests passed.
+
+## Private service pilot
+Added local FastAPI desk, SQLite review history, separate bearer credentials, request limits, cloud budget reservations, task deduplication and gateway-backed CLI. Six Python tests and JavaScript workflow checks passed locally. Smoke tested a loopback HTTP task and owner decision. No live provider credentials or paid run. The public site remains independent. Private hosting, encrypted backup testing, provider verification and customer delivery are outstanding.

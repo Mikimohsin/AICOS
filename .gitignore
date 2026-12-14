@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 documentation/AICOS_CHECK.txt
+
+*.sqlite3*
+.venv/

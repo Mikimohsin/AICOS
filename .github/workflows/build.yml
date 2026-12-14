@@ -17,6 +17,11 @@ jobs:
         with:
           node-version: 24
       - run: node tests/logic.cjs
+      - run: node --check backend/desk.js
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r backend/requirements.txt
       - run: python3 -m unittest discover -s tests
       - run: |
           mkdir dist

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AICOS · Private desk</title>
+<style>
+body{max-width:660px;margin:auto;padding:20px;color:#163547;background:#f0f6f6;font:16px/1.5 system-ui}
+section,article{background:white;border-radius:18px;padding:18px;margin:15px 0}
+input,select,textarea,button{box-sizing:border-box;font:inherit;padding:12px;border-radius:9px;border:1px solid #bbcdd4;margin:6px 0 12px}
+input,select,textarea{display:block;width:100%}button{background:#07594c;color:white;cursor:pointer;margin-right:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}small{color:#48626c}button:disabled{opacity:.5}
+</style>
+<small>AICOS / PRIVATE WORKSPACE</small><h1>Worker desk</h1>
+<section><label>Owner token<input id="token" type="password" autocomplete="off"></label>
+<button id="refresh">Load tasks</button><button id="lock">Lock</button></section>
+<section><label>Worker<select id="role">
+<option value="extract">Source highlights · local, free</option>
+<option value="research">Evidence summary · cloud</option>
+<option value="content">Podcast pack · cloud</option>
+<option value="support">Support draft · cloud</option></select></label>
+<label>Public or fictional source material<textarea maxlength="20000" rows="7" id="source"></textarea></label>
+<small>Cloud tasks send the text to OpenAI and can incur charges. No outgoing client messages.</small>
+<p><button id="run">Create draft</button></p></section>
+<p role="status" id="status"></p><h2>Recent tasks</h2><div id="list"></div>
+<script src="/desk.js"></script></html>
