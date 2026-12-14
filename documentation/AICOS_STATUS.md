@@ -7,3 +7,4 @@ Initial mobile-first prototype. Repository was empty at inspection. No productio
 - Next milestone is authenticated owner access and server-side approval checks with SQLite. Use synthetic data until security, backups and access controls are verified.
 - Added public topic search and a local support simulator with FAQ allowlist and review fallback. Worker logic passed locally. Live Wikipedia requests and real inbox delivery remain unverified.
 - Prepared automatic tests and main-only Pages deployment. Confirm the Pages source and verify a green deployment in Actions before sharing the site.
+- Added private research CLI with opt-in AI drafting. Mock tests only. No live API calls, approved budget or outgoing client delivery.

@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 24
       - run: node tests/logic.cjs
+      - run: python3 -m unittest discover -s tests
       - run: |
           mkdir dist
           cp frontend/index.html dist/index.html
