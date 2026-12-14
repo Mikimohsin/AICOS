@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+let generator
+window.addEventListener('message', async event=>{
+ if(event.source!==parent || typeof event.data?.show!=='string')return
+ const show=event.data.show.slice(0,150)
+ try{
+  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js')
+  env.allowLocalModels=false
+  env.useBrowserCache=false
+  env.backends.onnx.wasm.numThreads=1
+  env.backends.onnx.wasm.proxy=false
+  env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/'
+  generator??=pipeline('text-generation','HuggingFaceTB/SmolLM2-135M-Instruct',{dtype:'q8',device:'wasm'})
+  const generate=await generator
+  const out=await generate([{role:'user',content:'Write a brief email to the podcast "'+show+'". Offer written show notes from an approved transcript. Ask if they want a sample. Do not invent claims, names, fees or deadlines.'}],{max_new_tokens:90,do_sample:false})
+  const text=out[0].generated_text.at(-1).content.trim()
+  if(!text)throw Error()
+  parent.postMessage({text},'*')
+ }catch(e){parent.postMessage({error:String(e.message).slice(0,180)},'*')}
+})
+parent.postMessage({ready:true},'*')
+</script>

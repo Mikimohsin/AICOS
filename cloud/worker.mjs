@@ -35,7 +35,12 @@ const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Contr
 async function route(req,env){
  const url=new URL(req.url), user=req.headers.get('oai-authenticated-user-id')
  if(!user)return json({error:'Sign in required'},401)
- if(req.method==='GET' && url.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"}})
+ if(req.method==='GET' && url.pathname==='/model')return new Response(MODEL_PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src blob:; frame-ancestors 'self'"}})
+ if(req.method==='GET' && url.pathname==='/missions'){
+  const rows=await env.DB.prepare('SELECT id,topic,market,created,state,results FROM missions WHERE owner=? ORDER BY created DESC LIMIT 10').bind(user).all()
+  return json({directory,missions:rows.results.map(m=>({...m,results:JSON.parse(m.results)}))})
+ }
+ if(req.method==='GET' && url.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"}})
  if(url.pathname!=='/tasks')return json({},404)
  const db=env.DB
  if(req.method==='GET'){
@@ -49,7 +54,10 @@ async function route(req,env){
  if(raw.length>16000)return json({},413)
  let data
  try{data=JSON.parse(raw)}catch{return json({},400)}
- if(typeof data?.id!=='string'||!/^[a-f0-9-]{36}$/.test(data.id))return json({},400)
+ if(typeof data?.id!=='string'||!/^([a-f0-9-]{36}|lead-[0-9]{1,16})$/.test(data.id))return json({},400)
+ if(data.action==='delegate')return delegate(data,db,user)
+ if(data.action==='sales')return assignSales(data,db,user)
+ if(data.action==='create'&&data.id.startsWith('lead-'))return json({},400)
  let info
  if(data.action==='create'){
   if(typeof data.text!=='string'||!data.text.trim()||data.text.length>1500)return json({error:'Enter 1–1500 characters.'},400)

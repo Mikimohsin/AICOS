@@ -1,0 +1,1 @@
+CREATE TABLE missions (owner TEXT NOT NULL, id TEXT NOT NULL, topic TEXT NOT NULL, market TEXT NOT NULL, created INTEGER NOT NULL, state TEXT NOT NULL, results TEXT NOT NULL, PRIMARY KEY(owner,id));

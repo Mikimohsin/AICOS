@@ -40,3 +40,26 @@ for(const [text,expected] of [
  if(expected==='Sensitive')assert.equal(result.draft,'')
 }
 console.log('Worker classification, isolation, decisions and retry checks passed')
+sqlite.exec(fs.readFileSync('drizzle/0002_missions.sql','utf8'))
+const list=async user=>(await worker.fetch(new Request(origin+'/missions',{headers:{'oai-authenticated-user-id':user}}),{DB})).json()
+const base={action:'delegate',topic:'founders',market:'PK',id:crypto.randomUUID()}
+const original=globalThis.fetch
+globalThis.fetch=async url=>{
+ assert.equal(new URL(url).hostname,'itunes.apple.com')
+ return Response.json({results:[{collectionId:125,collectionName:'Example',trackCount:22},{collectionId:125,collectionName:'Example'},{collectionId:-1}]})
+}
+assert.equal((await request('owner',{...base,market:'XX'})).status,400)
+const report=await (await request('owner',base)).json()
+assert.equal(report.results.length,1)
+assert.equal((await list('owner')).missions.length,1)
+assert.equal((await list('other')).missions.length,0)
+const lead={action:'sales',id:crypto.randomUUID(),mission:base.id,show:'125'}
+assert.equal((await request('other',lead)).status,404)
+assert.equal((await request('owner',lead)).status,200)
+assert.equal((await request('owner',lead)).status,409)
+assert.equal((await request('owner',{id:'lead-125',action:'Approved',draft:'Reviewed draft'})).status,200)
+globalThis.fetch=async()=>{throw Error('offline')}
+assert.equal((await (await request('owner',{...base,id:crypto.randomUUID()})).json()).state,'Search unavailable')
+globalThis.fetch=original
+assert.equal((await list('owner')).directory.length,4)
+console.log('Delegation, lead ownership, failure handling and review passed')
